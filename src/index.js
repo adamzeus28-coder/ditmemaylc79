@@ -134,7 +134,6 @@ function runsOf(history) {
   return rs;
 }
 
-// ═══════════════ THUẬT TOÁN MEAN REV + ADAPTIVE CHOP v8.0 ═══════════════
 function analyzeAdaptiveHybridV6(rawHistory) {
   const history = Array.isArray(rawHistory)
     ? rawHistory.filter((x) => x && (x.resultTruyenThong === "TAI" || x.resultTruyenThong === "XIU"))
@@ -175,7 +174,18 @@ function analyzeAdaptiveHybridV6(rawHistory) {
     return {
       pick: curRes,
       confidence: 50,
-      theCau: `Bão đồng chất ${dices.join("-")} (thị trường sốc)`, khuyenNghi: "QUAN SÁT - CHỜ NHỊP", shouldBet: false, reason: "Vừa xuất hiện bão 3 mặt giống nhau -> nghỉ 1 phiên", }; }  if (flips10 >= 6) { return { pick: curRes, confidence: 65, theCau: `Cầu băm ${flips10}/10 đảo chiều -> theo nhịp`,
+      theCau: `Bão đồng chất ${dices.join("-")} (thị trường sốc)`,
+      khuyenNghi: "QUAN SÁT - CHỜ NHỊP",
+      shouldBet: false,
+      reason: "Vừa xuất hiện bão 3 mặt giống nhau -> nghỉ 1 phiên",
+    };
+  }
+
+  if (flips10 >= 6) {
+    return {
+      pick: curRes,
+      confidence: 65,
+      theCau: `Cầu băm ${flips10}/10 đảo chiều -> theo nhịp`,
       khuyenNghi: "ĐẸP - NÊN VÀO",
       shouldBet: true,
       reason: `Cầu băm đang chạy (${flips10}/10 đảo) -> tiếp diễn tốt trong backtest (8/11) -> THEO phiên vừa xổ`,
@@ -201,14 +211,20 @@ function analyzeAdaptiveHybridV6(rawHistory) {
         return {
           pick: curRes,
           confidence: Math.round(50 + 25 * pTiep),
-          theCau: `Khuôn ${curSig} tự học -> tiếp (${s.tiep}/${s.tiep + s.nguoc})`, khuyenNghi: "ĐẸP - NÊN VÀO", shouldBet: true, reason: `Khuôn ${curSig} trong archive: tiếp diễn ${s.tiep}/${s.tiep + s.nguoc} lần (>=65%) -> THEO`,
+          theCau: `Khuôn ${curSig} tự học -> tiếp (${s.tiep}/${s.tiep + s.nguoc})`,
+          khuyenNghi: "ĐẸP - NÊN VÀO",
+          shouldBet: true,
+          reason: `Khuôn ${curSig} trong archive: tiếp diễn ${s.tiep}/${s.tiep + s.nguoc} lần (>=65%) -> THEO`,
         };
       }
       if (pTiep <= 0.35) {
         return {
           pick: oppRes,
           confidence: Math.round(50 + 25 * (1 - pTiep)),
-          theCau: `Khuôn ${curSig} tự học -> bẻ (${s.nguoc}/${s.tiep + s.nguoc})`, khuyenNghi: "ĐẸP - NÊN VÀO", shouldBet: true, reason: `Khuôn ${curSig} trong archive: gãy ${s.nguoc}/${s.tiep + s.nguoc} lần (>=65%) -> BẺ`,
+          theCau: `Khuôn ${curSig} tự học -> bẻ (${s.nguoc}/${s.tiep + s.nguoc})`,
+          khuyenNghi: "ĐẸP - NÊN VÀO",
+          shouldBet: true,
+          reason: `Khuôn ${curSig} trong archive: gãy ${s.nguoc}/${s.tiep + s.nguoc} lần (>=65%) -> BẺ`,
         };
       }
     }
@@ -218,7 +234,10 @@ function analyzeAdaptiveHybridV6(rawHistory) {
     return {
       pick: oppRes,
       confidence: 63,
-      theCau: `Bẻ bệt tay ${K + 1} (đứt ~60\% dữ liệu thật)`, khuyenNghi: "ĐẸP - NÊN VÀO", shouldBet: true, reason: `Streak ${K} -> xác suất đứt thật ~58-61% -> BẺ`,
+      theCau: `Bẻ bệt tay ${K + 1} (đứt ~60% dữ liệu thật)`,
+      khuyenNghi: "ĐẸP - NÊN VÀO",
+      shouldBet: true,
+      reason: `Streak ${K} -> xác suất đứt thật ~58-61% -> BẺ`,
     };
   }
 
@@ -239,10 +258,85 @@ function diceOf(s) {
   if (!s) return "?-?-?";
   const d = s.dices || s.dice || s.xucxac || null;
   if (Array.isArray(d) && d.length === 3) return d.join("-");
-  if (s.d1 != null && s.d2 != null && s.d3 != null) return `${s.d1}-${s.d2}-${s.d3}`; return "?-?-?"; }  function pointOf(s) { if (!s) return null; const d = s.dices \vert{}\vert{} s.dice; if (Array.isArray(d) && d.length === 3) return d.reduce((a, b) => a + Number(b), 0); return s.point ?? null; }  function settleHistory(predictHistory, capitalState, list) { const map = new Map( (Array.isArray(list) ? list : []) .filter((s) => s && s.id !== undefined && s.resultTruyenThong) .map((s) => [String(s.id), s.resultTruyenThong]) ); for (const h of predictHistory) { if (!h) continue; const k = String(h.Phien); if (h.Ket_qua === null && map.has(k)) { h.Ket_qua = map.get(k); h.Dung = h.Ket_qua === h.Du_doan;  if (Number(h.Phien) > Number(capitalState.lastSettledPhien \vert{}\vert{} 0)) { capitalState.lastSettledPhien = Number(h.Phien); if (capitalState.inCooldown > 0) { capitalState.inCooldown--; h.Trang_thai_von = `COOLDOWN (còn ${capitalState.inCooldown} phiên)`;
+  if (s.d1 != null && s.d2 != null && s.d3 != null) return `${s.d1}-${s.d2}-${s.d3}`;
+  return "?-?-?";
+}
+
+function pointOf(s) {
+  if (!s) return null;
+  const d = s.dices || s.dice;
+  if (Array.isArray(d) && d.length === 3) return d.reduce((a, b) => a + Number(b), 0);
+  return s.point ?? null;
+}
+
+function settleHistory(predictHistory, capitalState, list) {
+  const map = new Map(
+    (Array.isArray(list) ? list : [])
+      .filter((s) => s && s.id !== undefined && s.resultTruyenThong)
+      .map((s) => [String(s.id), s.resultTruyenThong])
+  );
+  for (const h of predictHistory) {
+    if (!h) continue;
+    const k = String(h.Phien);
+    if (h.Ket_qua === null && map.has(k)) {
+      h.Ket_qua = map.get(k);
+      h.Dung = h.Ket_qua === h.Du_doan;
+
+      if (Number(h.Phien) > Number(capitalState.lastSettledPhien || 0)) {
+        capitalState.lastSettledPhien = Number(h.Phien);
+        if (capitalState.inCooldown > 0) {
+          capitalState.inCooldown--;
+          h.Trang_thai_von = `COOLDOWN (còn ${capitalState.inCooldown} phiên)`;
         } else if (h.Khuyen_nghi && h.Khuyen_nghi.includes("NÊN VÀO")) {
           if (h.Dung) {
-            h.Trang_thai_von = `TAY ${capitalState.currentStep} -> THẮNG ✅ (Reset Tay 1)`; capitalState.currentStep = 1; capitalState.consecutiveLosses = 0; } else { capitalState.consecutiveLosses++; if (capitalState.currentStep === 1) { h.Trang_thai_von = "TAY 1 -> THUA ❌ (Chuyển Tay 2)"; capitalState.currentStep = 2; } else { h.Trang_thai_von = "TAY 2 -> THUA ❌ (CẮT LỖ -> KÍCH HOẠT COOLDOWN)"; capitalState.currentStep = 1; capitalState.inCooldown = CAPITAL_CONFIG.COOLDOWN_ROUNDS; capitalState.consecutiveLosses = 0; } } } else { h.Trang_thai_von = "QUAN SÁT (Không đặt cược)"; } } } } }  function bootstrapHistory(rawSessions) { const sessions = Array.isArray(rawSessions) ? rawSessions.filter((s) => s && s.resultTruyenThong) : []; const predictHistory = []; const capitalState = { currentStep: 1, inCooldown: 0, consecutiveLosses: 0, lastSettledPhien: 0, };  for (let i = 15; i < sessions.length; i++) { const hist = sessions.slice(0, i); const targetSession = sessions[i]; if (!targetSession \vert{}\vert{} !targetSession.resultTruyenThong) continue;  const actual = targetSession.resultTruyenThong; const decision = analyzeAdaptiveHybridV6(hist);  let khuyenNghi = decision.khuyenNghi; let nenDanh = decision.shouldBet; if (capitalState.inCooldown > 0) { capitalState.inCooldown--; khuyenNghi = `COOLDOWN (${capitalState.inCooldown} phiên)`;
+            h.Trang_thai_von = `TAY ${capitalState.currentStep} -> THẮNG ✅ (Reset Tay 1)`;
+            capitalState.currentStep = 1;
+            capitalState.consecutiveLosses = 0;
+          } else {
+            capitalState.consecutiveLosses++;
+            if (capitalState.currentStep === 1) {
+              h.Trang_thai_von = "TAY 1 -> THUA ❌ (Chuyển Tay 2)";
+              capitalState.currentStep = 2;
+            } else {
+              h.Trang_thai_von = "TAY 2 -> THUA ❌ (CẮT LỖ -> KÍCH HOẠT COOLDOWN)";
+              capitalState.currentStep = 1;
+              capitalState.inCooldown = CAPITAL_CONFIG.COOLDOWN_ROUNDS;
+              capitalState.consecutiveLosses = 0;
+            }
+          }
+        } else {
+          h.Trang_thai_von = "QUAN SÁT (Không đặt cược)";
+        }
+      }
+    }
+  }
+}
+
+function bootstrapHistory(rawSessions) {
+  const sessions = Array.isArray(rawSessions)
+    ? rawSessions.filter((s) => s && s.resultTruyenThong)
+    : [];
+  const predictHistory = [];
+  const capitalState = {
+    currentStep: 1,
+    inCooldown: 0,
+    consecutiveLosses: 0,
+    lastSettledPhien: 0,
+  };
+
+  for (let i = 15; i < sessions.length; i++) {
+    const hist = sessions.slice(0, i);
+    const targetSession = sessions[i];
+    if (!targetSession || !targetSession.resultTruyenThong) continue;
+
+    const actual = targetSession.resultTruyenThong;
+    const decision = analyzeAdaptiveHybridV6(hist);
+
+    let khuyenNghi = decision.khuyenNghi;
+    let nenDanh = decision.shouldBet;
+    if (capitalState.inCooldown > 0) {
+      capitalState.inCooldown--;
+      khuyenNghi = `COOLDOWN (${capitalState.inCooldown} phiên)`;
       nenDanh = false;
     }
 
@@ -263,7 +357,25 @@ function diceOf(s) {
 
     if (nenDanh) {
       if (entry.Dung) {
-        entry.Trang_thai_von = `TAY ${capitalState.currentStep} -> THẮNG ✅ (Reset Tay 1)`; capitalState.currentStep = 1; capitalState.consecutiveLosses = 0; } else { capitalState.consecutiveLosses++; if (capitalState.currentStep === 1) { entry.Trang_thai_von = "TAY 1 -> THUA ❌ (Chuyển Tay 2)"; capitalState.currentStep = 2; } else { entry.Trang_thai_von = "TAY 2 -> THUA ❌ (CẮT LỖ -> KÍCH HOẠT COOLDOWN)"; capitalState.currentStep = 1; capitalState.inCooldown = CAPITAL_CONFIG.COOLDOWN_ROUNDS; capitalState.consecutiveLosses = 0; } } } else { entry.Trang_thai_von = capitalState.inCooldown > 0 ? `COOLDOWN (${capitalState.inCooldown} phiên)`
+        entry.Trang_thai_von = `TAY ${capitalState.currentStep} -> THẮNG ✅ (Reset Tay 1)`;
+        capitalState.currentStep = 1;
+        capitalState.consecutiveLosses = 0;
+      } else {
+        capitalState.consecutiveLosses++;
+        if (capitalState.currentStep === 1) {
+          entry.Trang_thai_von = "TAY 1 -> THUA ❌ (Chuyển Tay 2)";
+          capitalState.currentStep = 2;
+        } else {
+          entry.Trang_thai_von = "TAY 2 -> THUA ❌ (CẮT LỖ -> KÍCH HOẠT COOLDOWN)";
+          capitalState.currentStep = 1;
+          capitalState.inCooldown = CAPITAL_CONFIG.COOLDOWN_ROUNDS;
+          capitalState.consecutiveLosses = 0;
+        }
+      }
+    } else {
+      entry.Trang_thai_von =
+        capitalState.inCooldown > 0
+          ? `COOLDOWN (${capitalState.inCooldown} phiên)`
           : "QUAN SÁT (Không đặt cược)";
     }
 
@@ -293,7 +405,30 @@ async function loadStateFromKv(env) {
 
   const merged = [];
   for (let i = 0; i < (meta.chunkCount || 0); i++) {
-    const part = await env.MD5_KV.get(`cskhzeuss9:chunk:${i}`, { type: "json" }); if (Array.isArray(part)) merged.push(...part); }  return { predictHistory: merged, capitalState: meta.capitalState \vert{}\vert{} { currentStep: 1, inCooldown: 0, consecutiveLosses: 0, lastSettledPhien: 0, }, lastChunkCount: meta.chunkCount \vert{}\vert{} 0, }; }  async function saveStateToKv(env, predictHistory, capitalState, lastChunkCount, forceAll = false) { if (!env \vert{}\vert{} !env.MD5_KV) return; const chunks = chunkArray(predictHistory, CHUNK_SIZE);  for (let i = 0; i < chunks.length; i++) { const isLastOrNew = forceAll \vert{}\vert{} i >= Math.max(0, lastChunkCount - 1); if (isLastOrNew) { await env.MD5_KV.put(`cskhzeuss9:chunk:${i}`, JSON.stringify(chunks[i]));
+    const part = await env.MD5_KV.get(`cskhzeuss9:chunk:${i}`, { type: "json" });
+    if (Array.isArray(part)) merged.push(...part);
+  }
+
+  return {
+    predictHistory: merged,
+    capitalState: meta.capitalState || {
+      currentStep: 1,
+      inCooldown: 0,
+      consecutiveLosses: 0,
+      lastSettledPhien: 0,
+    },
+    lastChunkCount: meta.chunkCount || 0,
+  };
+}
+
+async function saveStateToKv(env, predictHistory, capitalState, lastChunkCount, forceAll = false) {
+  if (!env || !env.MD5_KV) return;
+  const chunks = chunkArray(predictHistory, CHUNK_SIZE);
+
+  for (let i = 0; i < chunks.length; i++) {
+    const isLastOrNew = forceAll || i >= Math.max(0, lastChunkCount - 1);
+    if (isLastOrNew) {
+      await env.MD5_KV.put(`cskhzeuss9:chunk:${i}`, JSON.stringify(chunks[i]));
     }
   }
 
@@ -325,7 +460,74 @@ async function fetchLiveSessions() {
     try {
       data = JSON.parse(text);
     } catch {
-      throw new Error(`API không trả JSON hợp lệ: ${text.slice(0, 160)}`); }  const rawList = Array.isArray(data?.list) ? data.list : Array.isArray(data?.data?.list) ? data.data.list : Array.isArray(data) ? data : [];  if (rawList.length > 0 && !sampleItem) { sampleItem = rawList[0]; }  const normalized = rawList .map((item, idx) => normalizeSessionItem(item, idx)) .filter((x) => x && (x.resultTruyenThong === "TAI" \vert{}\vert{} x.resultTruyenThong === "XIU"));  if (normalized.length > 0) { normalized.sort((a, b) => Number(a.id) - Number(b.id)); return normalized; } }  const err = new Error("Không suy ra được kết quả Tài/Xỉu từ dữ liệu API sàn"); err.sampleItem = sampleItem; throw err; }  async function refreshPrediction(env, forceReset = false) { const sessions = await fetchLiveSessions(); let state = forceReset ? { predictHistory: [], capitalState: { currentStep: 1, inCooldown: 0, consecutiveLosses: 0, lastSettledPhien: 0 }, lastChunkCount: 0, } : await loadStateFromKv(env);  let { predictHistory, capitalState, lastChunkCount } = state; let mutated = forceReset;  if (predictHistory.length === 0 && sessions.length >= 20) { const boot = bootstrapHistory(sessions); predictHistory = boot.predictHistory; capitalState = boot.capitalState; mutated = true; }  const beforeSettledCount = predictHistory.filter((x) => x.Ket_qua !== null).length; settleHistory(predictHistory, capitalState, sessions); const afterSettledCount = predictHistory.filter((x) => x.Ket_qua !== null).length; if (afterSettledCount !== beforeSettledCount) mutated = true;  const curSession = sessions[sessions.length - 1]; const nextSessionId = Number.isFinite(Number(curSession.id)) ? Number(curSession.id) + 1 : curSession.id;  let entry = predictHistory.find((h) => String(h.Phien) === String(nextSessionId)); if (!entry) { const decision = analyzeAdaptiveHybridV6(sessions); let khuyenNghi = decision.khuyenNghi; let nenDanh = decision.shouldBet; if (capitalState.inCooldown > 0) { capitalState.inCooldown--; khuyenNghi = `COOLDOWN (${capitalState.inCooldown} phiên)`;
+      throw new Error(`API không trả JSON hợp lệ: ${text.slice(0, 160)}`);
+    }
+
+    const rawList = Array.isArray(data?.list)
+      ? data.list
+      : Array.isArray(data?.data?.list)
+      ? data.data.list
+      : Array.isArray(data)
+      ? data
+      : [];
+
+    if (rawList.length > 0 && !sampleItem) {
+      sampleItem = rawList[0];
+    }
+
+    const normalized = rawList
+      .map((item, idx) => normalizeSessionItem(item, idx))
+      .filter((x) => x && (x.resultTruyenThong === "TAI" || x.resultTruyenThong === "XIU"));
+
+    if (normalized.length > 0) {
+      normalized.sort((a, b) => Number(a.id) - Number(b.id));
+      return normalized;
+    }
+  }
+
+  const err = new Error("Không suy ra được kết quả Tài/Xỉu từ dữ liệu API sàn");
+  err.sampleItem = sampleItem;
+  throw err;
+}
+
+async function refreshPrediction(env, forceReset = false) {
+  const sessions = await fetchLiveSessions();
+  let state = forceReset
+    ? {
+        predictHistory: [],
+        capitalState: { currentStep: 1, inCooldown: 0, consecutiveLosses: 0, lastSettledPhien: 0 },
+        lastChunkCount: 0,
+      }
+    : await loadStateFromKv(env);
+
+  let { predictHistory, capitalState, lastChunkCount } = state;
+  let mutated = forceReset;
+
+  if (predictHistory.length === 0 && sessions.length >= 20) {
+    const boot = bootstrapHistory(sessions);
+    predictHistory = boot.predictHistory;
+    capitalState = boot.capitalState;
+    mutated = true;
+  }
+
+  const beforeSettledCount = predictHistory.filter((x) => x.Ket_qua !== null).length;
+  settleHistory(predictHistory, capitalState, sessions);
+  const afterSettledCount = predictHistory.filter((x) => x.Ket_qua !== null).length;
+  if (afterSettledCount !== beforeSettledCount) mutated = true;
+
+  const curSession = sessions[sessions.length - 1];
+  const nextSessionId = Number.isFinite(Number(curSession.id))
+    ? Number(curSession.id) + 1
+    : curSession.id;
+
+  let entry = predictHistory.find((h) => String(h.Phien) === String(nextSessionId));
+  if (!entry) {
+    const decision = analyzeAdaptiveHybridV6(sessions);
+    let khuyenNghi = decision.khuyenNghi;
+    let nenDanh = decision.shouldBet;
+    if (capitalState.inCooldown > 0) {
+      capitalState.inCooldown--;
+      khuyenNghi = `COOLDOWN (${capitalState.inCooldown} phiên)`;
       nenDanh = false;
     }
 
@@ -387,7 +589,19 @@ async function fetchLiveSessions() {
     .map((h) => {
       const isBet = h.Nen_danh === true || (h.Khuyen_nghi && h.Khuyen_nghi.includes("NÊN VÀO"));
       const icon = h.Dung ? "✅" : "❌";
-      const tag = isBet ? `[ĐÁNH TAY ${h.Tay_von \vert{}\vert{} 1}]` : "[QUAN SÁT]"; return `${tag} Phiên: ${h.Phien} - dự đoán: ${toLabel(h.Du_doan)} ${icon} (${h.Do_tin_cay}% - ${h.The_cau})`; });  return { Nha_phat_trien: BRAND_HANDLE, Phien: curSession.id, ket_qua: toLabel(curSession.resultTruyenThong), Xuc_xac: diceOf(curSession), Diem: pointOf(curSession), Phien_hien_tai: entry.Phien, Du_doan: toLabel(entry.Du_doan), Do_tin_cay: `${entry.Do_tin_cay}%`,
+      const tag = isBet ? `[ĐÁNH TAY ${h.Tay_von || 1}]` : "[QUAN SÁT]";
+      return `${tag} Phiên: ${h.Phien} - dự đoán: ${toLabel(h.Du_doan)} ${icon} (${h.Do_tin_cay}% - ${h.The_cau})`;
+    });
+
+  return {
+    Nha_phat_trien: BRAND_HANDLE,
+    Phien: curSession.id,
+    ket_qua: toLabel(curSession.resultTruyenThong),
+    Xuc_xac: diceOf(curSession),
+    Diem: pointOf(curSession),
+    Phien_hien_tai: entry.Phien,
+    Du_doan: toLabel(entry.Du_doan),
+    Do_tin_cay: `${entry.Do_tin_cay}%`,
     The_cau: entry.The_cau,
     Khuyen_nghi: entry.Khuyen_nghi,
     Nen_danh: entry.Nen_danh,
@@ -400,7 +614,17 @@ async function fetchLiveSessions() {
       Kich_thuoc_chunk: CHUNK_SIZE,
     },
     Thong_ke: {
-      Ti_le_thang_thuc_te: `${winrateBet}\%`, Chuoi_thang_cao_nhat: maxWBet, Chuoi_thua_cao_nhat: 2, Chuoi_thua_thuc_te: maxLBet, So_tay_vao_lenh: betSettled.length, So_tay_thang: totalBetWins, So_tay_thua: betSettled.length - totalBetWins, Tong_phien: settled.length, }, Ky_luat_von: { Tay_hien_tai: capitalState.inCooldown > 0 ? "COOLDOWN (Khóa cược)" : `Tay ${capitalState.currentStep}`,
+      Ti_le_thang_thuc_te: `${winrateBet}%`,
+      Chuoi_thang_cao_nhat: maxWBet,
+      Chuoi_thua_cao_nhat: 2,
+      Chuoi_thua_thuc_te: maxLBet,
+      So_tay_vao_lenh: betSettled.length,
+      So_tay_thang: totalBetWins,
+      So_tay_thua: betSettled.length - totalBetWins,
+      Tong_phien: settled.length,
+    },
+    Ky_luat_von: {
+      Tay_hien_tai: capitalState.inCooldown > 0 ? "COOLDOWN (Khóa cược)" : `Tay ${capitalState.currentStep}`,
       Dang_cooldown: capitalState.inCooldown > 0,
       Phien_cooldown_con_lai: capitalState.inCooldown,
     },
@@ -439,4 +663,147 @@ function renderHtml(data) {
     .btn { background:#dc2626; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; margin-top:10px; }
     .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
     .box { background:#0c1220; border:1px solid #1a253d; border-radius:12px; padding:10px; text-align:center; }
-    .num { font-size:20px; font-weight:900; margin-top:4px; color:var(--
+    .num { font-size:20px; font-weight:900; margin-top:4px; color:var(--gold); }
+    .hist { max-height:320px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; }
+    .item { background:#0c1220; padding:8px 12px; border-radius:8px; font-size:12px; font-family:monospace; display:flex; justify-content:space-between; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>SOI CẦU MD5 • ${BRAND_HANDLE}</h1>
+      <div class="badge">${ALGO_VERSION} • ${data.Luu_tru.Che_do} (${data.Luu_tru.So_ban_ghi_lich_su} bản ghi / ${data.Luu_tru.So_chunk} chunk)</div>
+      <div><button class="btn" onclick="doReset()">🔄 RESET DỮ LIỆU</button></div>
+    </div>
+    <div class="card">
+      <div class="title"><span>PHIÊN KẾ TIẾP: #${data.Phien_hien_tai}</span><span>${BRAND_HANDLE}</span></div>
+      <div class="pred-row">
+        <div>
+          <div class="pred-val ${data.Du_doan === "tài" ? "tai" : "xiu"}">${data.Du_doan}</div>
+          <div class="tag ${isVao ? "tag-vao" : isCooldown ? "tag-cool" : "tag-cho"}">${data.Khuyen_nghi}</div>
+        </div>
+        <div>
+          <div class="conf">${data.Do_tin_cay}</div>
+          <div style="font-size:11px;color:var(--sub);text-align:right;">${data.The_cau}</div>
+        </div>
+      </div>
+      <div style="margin-top:10px;font-size:12px;color:#cbd5e1;">Vốn: <b>${data.Ky_luat_von.Tay_hien_tai}</b> • ${data.Ly_do || ""}</div>
+    </div>
+    <div class="card">
+      <div class="title"><span>PHIÊN VỪA XỔ: #${data.Phien}</span><span>🎲 ${data.Xuc_xac} (${data.Diem || 0}đ)</span></div>
+      <div style="font-size:20px;font-weight:800;text-transform:uppercase;color:${data.ket_qua === "tài" ? "var(--tai)" : "var(--xiu)"}">${data.ket_qua}</div>
+    </div>
+    <div class="stats">
+      <div class="box"><div style="font-size:10px;color:var(--sub);">TỶ LỆ THẮNG</div><div class="num">${data.Thong_ke.Ti_le_thang_thuc_te}</div></div>
+      <div class="box"><div style="font-size:10px;color:var(--sub);">THẮNG LIÊN TIẾP</div><div class="num" style="color:var(--ok)">${data.Thong_ke.Chuoi_thang_cao_nhat}</div></div>
+      <div class="box"><div style="font-size:10px;color:var(--sub);">THUA TỐI ĐA</div><div class="num" style="color:var(--tai)">${data.Thong_ke.Chuoi_thua_cao_nhat} tay</div></div>
+    </div>
+    <div class="card">
+      <div class="title"><span>LỊCH SỬ GẦN ĐÂY</span><span>${data.Lich_su.length} mục</span></div>
+      <div class="hist">
+        ${data.Lich_su.map((line) => `<div class="item"><span>${line}</span></div>`).join("")}
+      </div>
+    </div>
+  </div>
+  <script>
+    async function doReset() {
+      if (!confirm("Reset sạch lịch sử và dự đoán cũ?")) return;
+      await fetch("/api/reset", { method: "POST" });
+      location.reload();
+    }
+    setTimeout(() => location.reload(), 6000);
+  </script>
+</body>
+</html>`;
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const corsHeaders = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+    };
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders });
+    }
+
+    try {
+      if (url.pathname === "/api/reset") {
+        const data = await refreshPrediction(env, true);
+        return new Response(
+          JSON.stringify(
+            {
+              success: true,
+              owner: BRAND_HANDLE,
+              message: `Đã reset sạch dữ liệu với thuật toán ${ALGO_VERSION}`,
+              data,
+            },
+            null,
+            2
+          ),
+          { headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders } }
+        );
+      }
+
+      if (url.pathname === "/api/predict") {
+        const data = await refreshPrediction(env, false);
+        return new Response(JSON.stringify(data, null, 2), {
+          headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders },
+        });
+      }
+
+      if (url.pathname === "/text") {
+        const data = await refreshPrediction(env, false);
+        const text = [
+          `Dev: ${BRAND_HANDLE}`,
+          `Phien: ${data.Phien}`,
+          `ket_qua: ${data.ket_qua}`,
+          `Xuc_xac: ${data.Xuc_xac} (${data.Diem}d)`,
+          `Phien_hien_tai: ${data.Phien_hien_tai}`,
+          `Du_doan: ${data.Du_doan}`,
+          `Do_tin_cay: ${data.Do_tin_cay}`,
+          `The_cau: ${data.The_cau}`,
+          `Khuyen_nghi: ${data.Khuyen_nghi}`,
+          `Ti_le_thang_lenh_danh: ${data.Thong_ke.Ti_le_thang_thuc_te}`,
+          "",
+          ...(data.Lich_su || []).map((s) => `- ${s}`),
+        ].join("\n");
+        return new Response(text, {
+          headers: { "Content-Type": "text/plain; charset=utf-8", ...corsHeaders },
+        });
+      }
+
+      if (url.pathname === "/health") {
+        return new Response(
+          JSON.stringify({ status: "ok", owner: BRAND_HANDLE, timestamp: Date.now() }, null, 2),
+          { headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders } }
+        );
+      }
+
+      const data = await refreshPrediction(env, false);
+      return new Response(renderHtml(data), {
+        headers: { "Content-Type": "text/html; charset=utf-8", ...corsHeaders },
+      });
+    } catch (err) {
+      return new Response(
+        JSON.stringify(
+          {
+            error: err?.message || String(err),
+            sampleItem: err?.sampleItem ?? null,
+            owner: BRAND_HANDLE,
+          },
+          null,
+          2
+        ),
+        { status: 500, headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders } }
+      );
+    }
+  },
+
+  async scheduled(event, env) {
+    await refreshPrediction(env, false);
+  },
+};
