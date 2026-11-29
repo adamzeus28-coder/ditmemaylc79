@@ -1,0 +1,10 @@
+name = "ditmemaylc79"
+main = "src/index.js"
+compatibility_date = "2026-04-01"
+
+[triggers]
+crons = ["*/1 * * * *"]
+
+[[kv_namespaces]]
+binding = "MD5_KV"
+id = "21d6a3dc29084094abf97f470a61acbe"
