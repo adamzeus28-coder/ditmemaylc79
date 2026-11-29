@@ -21,6 +21,79 @@ function chunkArray(arr, size = CHUNK_SIZE) {
   return chunks;
 }
 
+function normalizeResult(val) {
+  if (val === undefined || val === null) return null;
+  const s = String(val)
+    .trim()
+    .toUpperCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  if (["T", "TAI", "BIG"].includes(s)) return "TAI";
+  if (["X", "XIU", "SMALL"].includes(s)) return "XIU";
+  return null;
+}
+
+function normalizeDiceArray(raw) {
+  if (!raw) return null;
+  let arr = raw;
+  if (typeof raw === "string") {
+    arr = raw.split(/[,\s|;:/-]+/).filter(Boolean).map(Number);
+  }
+  if (!Array.isArray(arr) || arr.length !== 3) return null;
+  const nums = arr.map((x) => Number(x));
+  if (nums.some((n) => !Number.isInteger(n) || n < 1 || n > 6)) return null;
+  return nums;
+}
+
+function normalizeSessionItem(item, idx = 0) {
+  if (!item || typeof item !== "object") return null;
+
+  const rawId = item.id ?? item.sessionId ?? item.issue ?? item.round ?? idx + 1;
+  const idNum = Number(rawId);
+  const id = Number.isFinite(idNum) ? idNum : String(rawId);
+
+  const dice =
+    normalizeDiceArray(item.dices) ||
+    normalizeDiceArray(item.dice) ||
+    normalizeDiceArray(item.xucxac) ||
+    (item.d1 != null && item.d2 != null && item.d3 != null
+      ? normalizeDiceArray([item.d1, item.d2, item.d3])
+      : null);
+
+  let point = Number.isFinite(Number(item.point))
+    ? Number(item.point)
+    : Number.isFinite(Number(item.total))
+    ? Number(item.total)
+    : Number.isFinite(Number(item.sum))
+    ? Number(item.sum)
+    : null;
+
+  if (point === null && dice) {
+    point = dice[0] + dice[1] + dice[2];
+  }
+
+  let resultTruyenThong =
+    normalizeResult(item.resultTruyenThong) ||
+    normalizeResult(item.result) ||
+    normalizeResult(item.tx) ||
+    normalizeResult(item.outcome);
+
+  if (!resultTruyenThong && point !== null) {
+    if (point >= 4 && point <= 10) resultTruyenThong = "XIU";
+    else if (point >= 11 && point <= 17) resultTruyenThong = "TAI";
+  }
+
+  if (!resultTruyenThong) return null;
+
+  return {
+    ...item,
+    id,
+    dices: dice || item.dices || item.dice || null,
+    point,
+    resultTruyenThong,
+  };
+}
+
 function runsOf(history) {
   const rs = [];
   let s = history[0].resultTruyenThong;
@@ -37,6 +110,7 @@ function runsOf(history) {
   return rs;
 }
 
+// ═══════════════ THUẬT TOÁN MEAN REV + ADAPTIVE CHOP v8.0 ═══════════════
 function analyzeAdaptiveHybridV6(history) {
   const n = history.length;
   if (n < 15) {
@@ -54,7 +128,7 @@ function analyzeAdaptiveHybridV6(history) {
   const curRes = cur.resultTruyenThong;
   const oppRes = opp(curRes);
   const rawDices = cur.dices || cur.dice || [2, 4, 5];
-  const dices = rawDices.slice().sort((a, b) => a - b);
+  const dices = (Array.isArray(rawDices) ? rawDices : [2, 4, 5]).slice().sort((a, b) => a - b);
 
   const runs = runsOf(history);
   const curRun = runs[runs.length - 1];
@@ -66,7 +140,7 @@ function analyzeAdaptiveHybridV6(history) {
     if (last10[i] !== last10[i - 1]) flips10++;
   }
 
-  const isTriple = dices[0] === dices[1] && dices[1] === dices[2];
+  const isTriple = dices.length === 3 && dices[0] === dices[1] && dices[1] === dices[2];
 
   if (isTriple) {
     return {
@@ -162,19 +236,20 @@ function diceOf(s) {
 function pointOf(s) {
   if (!s) return null;
   const d = s.dices || s.dice;
-  if (Array.isArray(d) && d.length === 3) return d.reduce((a, b) => a + b, 0);
-  return s.point || null;
+  if (Array.isArray(d) && d.length === 3) return d.reduce((a, b) => a + Number(b), 0);
+  return s.point ?? null;
 }
 
 function settleHistory(predictHistory, capitalState, list) {
-  const map = new Map(list.map((s) => [s.id, s.resultTruyenThong]));
+  const map = new Map(list.map((s) => [String(s.id), s.resultTruyenThong]));
   for (const h of predictHistory) {
-    if (h.Ket_qua === null && map.has(h.Phien)) {
-      h.Ket_qua = map.get(h.Phien);
+    const k = String(h.Phien);
+    if (h.Ket_qua === null && map.has(k)) {
+      h.Ket_qua = map.get(k);
       h.Dung = h.Ket_qua === h.Du_doan;
 
-      if (h.Phien > capitalState.lastSettledPhien) {
-        capitalState.lastSettledPhien = h.Phien;
+      if (Number(h.Phien) > Number(capitalState.lastSettledPhien || 0)) {
+        capitalState.lastSettledPhien = Number(h.Phien);
         if (capitalState.inCooldown > 0) {
           capitalState.inCooldown--;
           h.Trang_thai_von = `COOLDOWN (còn ${capitalState.inCooldown} phiên)`;
@@ -343,10 +418,21 @@ async function fetchLiveSessions() {
         },
       });
       const data = await resp.json();
-      if (data && Array.isArray(data.list) && data.list.length > 0) {
-        return data.list.slice().reverse().sort((a, b) => a.id - b.id);
+      const rawList = Array.isArray(data?.list)
+        ? data.list
+        : Array.isArray(data?.data?.list)
+        ? data.data.list
+        : [];
+
+      const normalized = rawList
+        .map((item, idx) => normalizeSessionItem(item, idx))
+        .filter(Boolean);
+
+      if (normalized.length > 0) {
+        normalized.sort((a, b) => Number(a.id) - Number(b.id));
+        return normalized;
       }
-      lastErr = new Error("API trả về không có list phiên");
+      lastErr = new Error("Không chuẩn hóa được phiên hợp lệ từ API sàn");
     } catch (e) {
       lastErr = e;
     }
@@ -380,14 +466,16 @@ async function refreshPrediction(env, forceReset = false) {
   if (afterSettledCount !== beforeSettledCount) mutated = true;
 
   const curSession = sessions[sessions.length - 1];
-  const nextSessionId = curSession.id + 1;
+  const nextSessionId =
+    Number.isFinite(Number(curSession.id)) ? Number(curSession.id) + 1 : curSession.id;
 
-  let entry = predictHistory.find((h) => h.Phien === nextSessionId);
+  let entry = predictHistory.find((h) => String(h.Phien) === String(nextSessionId));
   if (!entry) {
     const decision = analyzeAdaptiveHybridV6(sessions);
     let khuyenNghi = decision.khuyenNghi;
     let nenDanh = decision.shouldBet;
     if (capitalState.inCooldown > 0) {
+      capitalState.inCooldown--;
       khuyenNghi = `COOLDOWN (${capitalState.inCooldown} phiên)`;
       nenDanh = false;
     }
