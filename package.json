@@ -1,0 +1,22 @@
+{
+  "name": "cskhzeuss9-md5-lc79",
+  "version": "4.2.0",
+  "description": "Dự đoán tài xỉu md5 thông minh - @cskhzeuss9",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "axios": "^1.6.7",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "node-cron": "^3.0.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
