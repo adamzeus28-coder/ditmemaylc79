@@ -1,0 +1,13 @@
+{
+  "name": "cskhzeuss9-md5-lc79",
+  "version": "8.0.0",
+  "description": "Dự đoán tài xỉu md5 cổng lc79 - @cskhzeuss9",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
